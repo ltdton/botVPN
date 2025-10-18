@@ -61,19 +61,41 @@ cp config.yaml.example config.yaml
 
 ```yaml
 bot:
-  token: "ВАШ_ТОКЕН_БОТА"  # Получите у @BotFather
-  admin_ids: [123456789]   # ID администраторов (можно получить у @userinfobot)
+  token: "${BOT_TOKEN}"        # Получите у @BotFather или задайте через переменную окружения
+  admin_ids: [123456789]        # ID администраторов (можно получить у @userinfobot)
 
 database:
-  host: "localhost"        # Адрес сервера базы данных
-  port: 5432               # Порт PostgreSQL
-  user: "postgres"         # Имя пользователя
-  password: "password"     # Пароль
-  dbname: "vpnbot"         # Имя базы данных
-  sslmode: "disable"       # Режим SSL
+  host: "${DB_HOST}"           # Адрес сервера базы данных (не использовать loopback-адрес)
+  port: ${DB_PORT:-5432}        # Порт PostgreSQL
+  user: "${DB_USER:-postgres}" # Имя пользователя
+  password: "${DB_PASSWORD}"   # Пароль
+  dbname: "${DB_NAME:-vpnbot}" # Имя базы данных
+  sslmode: "${DB_SSLMODE:-disable}" # Режим SSL
 
 payments:
-  provider: "123456789:TEST:abcdefghijklmnopqrstuvwxyz"  # Токен для платежей Telegram
+  provider: "${PAYMENTS_PROVIDER}"  # Токен для платежей Telegram
+```
+
+> Строго запрещено использовать строки, указывающие на loopback-хост. Всегда применяйте переменные окружения (`DB_HOST`, `API_URL` и т. п.) или доменные имена соответствующих сред (dev/staging/prod).
+
+### Примеры корректного использования окружений
+
+- Dev:
+  - Экспорт переменных: `DB_HOST=db.dev.internal` `DB_PORT=5432`
+  - Запуск: `./bin/vpnbot -config config.yaml`
+- Staging:
+  - Экспорт переменных: `DB_HOST=db.staging.internal` `DB_SSLMODE=require`
+  - Запуск: `./bin/vpnbot -config config.yaml`
+- Prod:
+  - Экспорт переменных: `DB_HOST=db.prod.internal` `DB_SSLMODE=require`
+  - Доменные имена сервисов должны быть внешними/внутренними, но не loopback
+
+### Проверка на отсутствие loopback-строк
+
+Автоматическая проверка выполняется локально и в CI. Для локального запуска:
+
+```bash
+bash scripts/check_no_loopback_refs.sh
 ```
 
 ### 4. Сборка проекта
