@@ -3,7 +3,7 @@ bot:
   admin_ids: [123456789]  # ID администраторов, можно получить у @userinfobot
 
 database:
-  host: "localhost"  # Адрес сервера базы данных
+  host: "${DB_HOST}"  # Адрес сервера базы данных (не использовать loopback)
   port: 5432         # Порт PostgreSQL
   user: "postgres"   # Имя пользователя
   password: "password" # Пароль
